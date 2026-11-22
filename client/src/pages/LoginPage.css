@@ -1,0 +1,237 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap");
+
+.login-page {
+  --login-blue: #2b4fd8;
+  --login-dark: #322f33;
+  --login-link: #4a62f5;
+
+  position: relative;
+  min-height: calc(100vh - 97px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow: hidden;
+  background: #fff;
+  font-family: "Montserrat", sans-serif;
+}
+
+.login-card {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  width: min(703px, 100%);
+  min-height: min(703px, 100%);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 94px 40px;
+  background: var(--login-blue);
+  border-radius: 32px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+  color: #fff;
+}
+
+.login-title {
+  margin: 0 0 60px;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.16;
+  text-align: center;
+}
+
+/* --- Formular --- */
+.login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-field {
+  width: 100%;
+  margin-bottom: 46px;
+}
+
+.login-field__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 6px 12px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.6);
+  transition: border-color 0.2s ease;
+}
+
+.login-field__row:focus-within {
+  border-bottom-color: #fff;
+}
+
+.login-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 30px;
+  color: #fff;
+}
+
+.login-icon--lock {
+  width: 36px;
+  height: 48px;
+  margin: 0 4px 0 4px;
+}
+
+.login-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.login-field input::placeholder {
+  color: #fff;
+  opacity: 1;
+}
+
+.login-field input:-webkit-autofill,
+.login-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  transition: background-color 9999s ease-in-out 0s;
+  box-shadow: 0 0 0 1000px var(--login-blue) inset;
+}
+
+.login-error {
+  margin: 8px 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffd2d2;
+}
+
+/* --- Buton --- */
+.login-button {
+  width: 344px;
+  max-width: 100%;
+  height: 74px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 16px;
+  background: var(--login-dark);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font-family: inherit;
+  font-size: 38px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.login-button:hover {
+  background: #1f1d20;
+  transform: translateY(-1px);
+}
+
+.login-button:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.login-button:focus-visible,
+.login-forgot:focus-visible,
+.login-signup__link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+/* --- Linkuri --- */
+.login-forgot {
+  margin-top: 36px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.login-signup {
+  margin: 36px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.login-signup__link {
+  color: var(--login-link);
+  text-decoration: underline;
+}
+
+/* --- Decor fundal --- */
+.login-decor {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.login-decor--mascot {
+  left: 9%;
+  top: 8%;
+  width: 26%;
+  max-width: 500px;
+}
+
+.login-decor--sketch {
+  left: 9%;
+  bottom: -6%;
+  width: 32%;
+  max-width: 620px;
+}
+
+.login-decor--phone {
+  right: -2%;
+  top: 4%;
+  height: 100%;
+  max-height: 960px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .login-decor {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .login-card {
+    aspect-ratio: auto;
+    min-height: 0;
+    padding: 40px 28px 36px;
+    border-radius: 24px;
+  }
+
+  .login-title {
+    margin-bottom: 40px;
+    font-size: 28px;
+  }
+
+  .login-field {
+    margin-bottom: 32px;
+  }
+
+  .login-field input,
+  .login-forgot,
+  .login-signup {
+    font-size: 16px;
+  }
+
+  .login-button {
+    height: 60px;
+    font-size: 28px;
+  }
+}

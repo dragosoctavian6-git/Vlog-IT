@@ -1,0 +1,52 @@
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useAuth } from "./context/AuthContext.jsx";
+import Navbar from "./components/Navbar.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+import FeedPage from "./pages/FeedPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
+
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <main className="container">Se incarca...</main>;
+  return user ? children : <Navigate to="/login" replace />;
+}
+
+export default function App() {
+  const { pathname } = useLocation();
+
+  return (
+    <>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/vlogs" element={<FeedPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <main className="container">
+              <h1>Pagina nu a fost gasita</h1>
+              <Link to="/">Inapoi acasa</Link>
+            </main>
+          }
+        />
+      </Routes>
+      {pathname !== "/" && (
+        <footer className="footer">
+          <a href="mailto:contact@vlogit.ro">Contact</a>
+        </footer>
+      )}
+    </>
+  );
+}

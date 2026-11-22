@@ -1,0 +1,187 @@
+/* --- Baza --- */
+.home {
+  --blue: #2a4fd6;
+  font-family: "Montserrat", sans-serif;
+  background: #fff;
+  color: #111;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.home img {
+  display: block;
+  max-width: none;
+}
+
+.home-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.home-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 2160px;
+  transform-origin: 0 0;
+}
+
+/* --- Top --- */
+.home-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1098px;
+  overflow: hidden;
+}
+
+.home-top__corners {
+  position: absolute;
+  left: 34px;
+  top: 125px;
+  width: 1852px;
+  height: 930px;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.home-top__people {
+  position: absolute;
+  width: 1538px;
+  height: 769px;
+  left: -247px;
+  top: 683px;
+}
+
+.home-top__turtle {
+  position: absolute;
+  width: 502px;
+  height: 502px;
+  left: 174px;
+  top: 163px;
+}
+
+.home-top__logo {
+  position: absolute;
+  width: 246px;
+  height: 272.5px;
+  left: 836px;
+  top: 306px;
+}
+
+.home-top__vlogs {
+  position: absolute;
+  top: 620px;
+  left: 960px;
+  transform: translateX(-50%);
+  font-family: "Finger Paint", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 128px;
+  line-height: 100%;
+  letter-spacing: 0;
+  color: #202020;
+  white-space: nowrap;
+}
+
+.home-top__phone {
+  position: absolute;
+  width: 704px;
+  height: 935px;
+  left: 1221px;
+  top: 163px;
+}
+
+/* --- Banner --- */
+.home-banner {
+  position: absolute;
+  z-index: 2;
+  width: 1920px;
+  height: 182px;
+  left: 0;
+  top: 1098px;
+  background: #2b4ed6;
+}
+.home-banner h1 {
+  position: absolute;
+  width: 1316px;
+  height: 168px;
+  left: calc(50% - 1316px / 2);
+  top: 28px; /* 1126 - 1098 */
+  margin: 0;
+  font-family: "Montserrat", sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 48px;
+  line-height: 59px;
+  text-align: center;
+  color: #ffffff;
+}
+.home-banner h1.home-banner__single {
+  top: 0;
+  height: 182px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- Bottom --- */
+.home-bottom {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 2160px;
+  clip-path: inset(1280px 0 0 0);
+}
+
+.home-bottom__phone {
+  position: absolute;
+  left: 10.31%;
+  top: 62.96%;
+  width: 31.98%;
+  height: 37.75%;
+  transform: matrix(-1, 0, 0, 1, 0, 0);
+}
+
+.home-bottom__turtle {
+  position: absolute;
+  width: 502px;
+  height: 502px;
+  left: 896px;
+  top: 1318px;
+}
+
+.home-bottom__people {
+  position: absolute;
+  width: 1538px;
+  height: 769px;
+  left: 1097.5px;
+  top: 1733px;
+  transform: rotate(-27.35deg);
+  transform-origin: center;
+}
+
+.home-social {
+  position: absolute;
+  width: 442px;
+  left: calc(50% - 442px / 2);
+  top: 95.6%;
+  bottom: 1.45%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 56px;
+  line-height: 1;
+}
+.home-social a {
+  color: var(--blue);
+  transition: transform 0.15s;
+}
+.home-social a:hover {
+  transform: scale(1.15);
+}
