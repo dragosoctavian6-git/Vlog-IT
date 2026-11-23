@@ -55,12 +55,15 @@ body,
 .navbar__search {
   margin-right: 21px;
 }
-.navbar__links .navbar__login {
+.navbar__links .navbar__auth {
   box-sizing: border-box;
   height: 43px;
   padding: 6px 14px;
-  border: 2px solid #fff;
+  border: 2px solid transparent;
   border-radius: 4px;
+}
+.navbar__links .navbar__auth.active {
+  border-color: #fff;
 }
 .navbar__links a:hover,
 .navbar__links button:hover {

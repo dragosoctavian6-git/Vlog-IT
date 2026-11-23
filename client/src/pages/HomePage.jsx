@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { FaInstagram, FaFacebook, FaYoutube, FaTwitch } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext.jsx";
-import "./HomePage.css";
+import "../styles/HomePage.css";
 
 const FRAME_W = 1920;
 const FRAME_H = 2160;

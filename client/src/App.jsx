@@ -27,9 +27,10 @@ export default function App() {
         <Route
           path="/profile"
           element={
-            <ProtectedRoute>
-              <ProfilePage />
-            </ProtectedRoute>
+            // <ProtectedRoute>
+            //   <ProfilePage />
+            // </ProtectedRoute>
+            <ProfilePage />
           }
         />
         <Route
@@ -42,11 +43,11 @@ export default function App() {
           }
         />
       </Routes>
-      {pathname !== "/" && (
+      {/* {pathname !== "/" && (
         <footer className="footer">
           <a href="mailto:contact@vlogit.ro">Contact</a>
         </footer>
-      )}
+      )} */}
     </>
   );
 }

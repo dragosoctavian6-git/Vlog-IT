@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import "./LoginPage.css";
+import "../styles/LoginPage.css";
 
+const FRAME_W = 1920;
+const FRAME_H = 983; // 1080 - navbar (97)
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function MailIcon() {
@@ -60,6 +62,19 @@ function LockIcon() {
 export default function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
+  const frameRef = useRef(null);
+  const stageRef = useRef(null);
+
+  useEffect(() => {
+    const fit = () => {
+      const scale = frameRef.current.clientWidth / FRAME_W;
+      stageRef.current.style.transform = `scale(${scale})`;
+      frameRef.current.style.height = `${FRAME_H * scale}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -85,104 +100,109 @@ export default function LoginPage() {
     console.log("Login (doar frontend):", { email: form.email.trim() });
   };
 
-  const hideOnError = (e) => {
-    e.currentTarget.style.display = "none";
-  };
-
   return (
     <main className="login-page">
-      <img
-        className="login-decor login-decor--mascot"
-        src="/images/turtle-mascot.png"
-        alt=""
-        onError={hideOnError}
-      />
-      <img
-        className="login-decor login-decor--sketch"
-        src="/images/turtle-sketch.png"
-        alt=""
-        onError={hideOnError}
-      />
-      <img
-        className="login-decor login-decor--phone"
-        src="/images/selfie-stick.png"
-        alt=""
-        onError={hideOnError}
-      />
+      <div className="login-frame" ref={frameRef}>
+        <div className="login-stage" ref={stageRef}>
+          <img
+            className="login-decor login-decor--mascot"
+            src="/images/turtle.png"
+            alt="Mascota"
+          />
+          <img
+            className="login-decor login-decor--people"
+            src="/images/people.png"
+            alt=""
+          />
+          <img
+            className="login-decor login-decor--phone"
+            src="/images/selfie_stick.png"
+            alt=""
+          />
 
-      <section className="login-card" aria-labelledby="login-title">
-        <h1 id="login-title" className="login-title">
-          Bine ai revenit
-          <br />
-          influencer IT!
-        </h1>
+          <section className="login-card" aria-labelledby="login-title">
+            <h1 id="login-title" className="login-title">
+              Bine ai revenit
+              <br />
+              influencer IT!
+            </h1>
 
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
-          <div className="login-field">
-            <label className="login-field__row" htmlFor="login-email">
-              <MailIcon />
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                placeholder="E-mail"
-                autoComplete="email"
-                value={form.email}
-                onChange={handleChange}
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={
-                  errors.email ? "login-email-error" : undefined
-                }
-              />
-            </label>
-            {errors.email && (
-              <p id="login-email-error" className="login-error" role="alert">
-                {errors.email}
-              </p>
-            )}
-          </div>
+            <form className="login-form" onSubmit={handleSubmit} noValidate>
+              <div className="login-field">
+                <label className="login-field__row" htmlFor="login-email">
+                  <MailIcon />
+                  <input
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    placeholder="E-mail"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={
+                      errors.email ? "login-email-error" : undefined
+                    }
+                  />
+                </label>
+                {errors.email && (
+                  <p
+                    id="login-email-error"
+                    className="login-error"
+                    role="alert"
+                  >
+                    {errors.email}
+                  </p>
+                )}
+              </div>
 
-          <div className="login-field">
-            <label className="login-field__row" htmlFor="login-password">
-              <LockIcon />
-              <input
-                id="login-password"
-                name="password"
-                type="password"
-                placeholder="Password"
-                autoComplete="current-password"
-                value={form.password}
-                onChange={handleChange}
-                aria-invalid={Boolean(errors.password)}
-                aria-describedby={
-                  errors.password ? "login-password-error" : undefined
-                }
-              />
-            </label>
-            {errors.password && (
-              <p id="login-password-error" className="login-error" role="alert">
-                {errors.password}
-              </p>
-            )}
-          </div>
+              <div className="login-field">
+                <label className="login-field__row" htmlFor="login-password">
+                  <LockIcon />
+                  <input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    placeholder="Password"
+                    autoComplete="current-password"
+                    value={form.password}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(errors.password)}
+                    aria-describedby={
+                      errors.password ? "login-password-error" : undefined
+                    }
+                  />
+                </label>
+                {errors.password && (
+                  <p
+                    id="login-password-error"
+                    className="login-error"
+                    role="alert"
+                  >
+                    {errors.password}
+                  </p>
+                )}
+              </div>
 
-          <button type="submit" className="login-button">
-            Log in
-          </button>
-        </form>
+              <button type="submit" className="login-button">
+                Log in
+              </button>
+            </form>
 
-        <Link to="/forgot-password" className="login-forgot">
-          Forgot password
-        </Link>
+            <Link to="/forgot-password" className="login-forgot">
+              Forgot password
+            </Link>
 
-        <p className="login-signup">
-          No account? Press here to{" "}
-          <Link to="/register" className="login-signup__link">
-            sign up
-          </Link>
-          .
-        </p>
-      </section>
+            <p className="login-signup">
+              No account? Press here to{" "}
+              <Link to="/register" className="login-signup__link">
+                sign up
+              </Link>
+              .
+            </p>
+          </section>
+        </div>
+      </div>
     </main>
   );
 }
