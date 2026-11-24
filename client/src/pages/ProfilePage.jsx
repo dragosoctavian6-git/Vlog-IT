@@ -24,6 +24,41 @@ function CameraIcon() {
   );
 }
 
+function CloseIcon() {
+  return (
+    <svg
+      width="38"
+      height="38"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#111"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M3 3l18 18M21 3L3 21" />
+    </svg>
+  );
+}
+
+function ClipIcon() {
+  return (
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#fff"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8.3-8.3" />
+    </svg>
+  );
+}
+
 function PlayIcon({ size = 48 }) {
   return (
     <svg
@@ -106,6 +141,7 @@ export default function ProfilePage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
+  const [videoFile, setVideoFile] = useState(null);
   const [showCreate, setShowCreate] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [sort, setSort] = useState("newest");
@@ -141,6 +177,7 @@ export default function ProfilePage() {
       setTitle("");
       setDescription("");
       setTags("");
+      setVideoFile(null);
       setShowCreate(false);
       await loadVlogs();
     } catch (err) {
@@ -159,16 +196,16 @@ export default function ProfilePage() {
   }, [vlogs, sort]);
 
   return (
-    <main className="profile-page">
+    <main className={`profile-page${showCreate ? " modal-open" : ""}`}>
       <img
         className="profile-bg profile-bg-people"
-        src="/img/persoane.png"
+        src="/images/people.png"
         alt=""
         aria-hidden="true"
       />
       <img
         className="profile-bg profile-bg-phone"
-        src="/img/telefon.png"
+        src="/images/selfie_stick.png"
         alt=""
         aria-hidden="true"
       />
@@ -262,54 +299,65 @@ export default function ProfilePage() {
       </section>
 
       {showCreate && (
-        <div className="modal-backdrop" onClick={() => setShowCreate(false)}>
-          <form
-            className="modal-card"
-            onClick={(e) => e.stopPropagation()}
-            onSubmit={createVlog}
-          >
-            <h2>Posteaza un vlog</h2>
-            <label>
-              Nume vlog
+        <>
+          <div
+            className="create-backdrop"
+            onClick={() => setShowCreate(false)}
+          />
+          <form className="create-modal" onSubmit={createVlog}>
+            <button
+              type="button"
+              className="create-close"
+              aria-label="Inchide"
+              onClick={() => setShowCreate(false)}
+            >
+              <CloseIcon />
+            </button>
+
+            <div className="create-upload">
+              <label className="create-upload-btn">
+                <ClipIcon />
+                <span>{videoFile ? videoFile.name : "Upload video"}</span>
+                <input
+                  type="file"
+                  accept="video/*"
+                  hidden
+                  onChange={(e) => setVideoFile(e.target.files[0] || null)}
+                />
+              </label>
+            </div>
+
+            <div className="create-fields">
               <input
+                className="create-input"
+                placeholder="Video name:"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
                 maxLength="120"
               />
-            </label>
-            <label>
-              Descriere
               <textarea
+                className="create-input create-textarea"
+                placeholder="Description:"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 required
                 maxLength="2000"
-                rows="3"
+                rows="2"
               />
-            </label>
-            <label>
-              Tag-uri (separate prin virgula)
               <input
+                className="create-input"
+                placeholder="Tags:"
                 value={tags}
                 onChange={(e) => setTags(e.target.value)}
-                placeholder="travel, gaming"
               />
-            </label>
-            <div className="modal-actions">
-              <button
-                type="button"
-                className="btn-dark"
-                onClick={() => setShowCreate(false)}
-              >
-                Anuleaza
-              </button>
-              <button type="submit" className="btn-light">
+              {error && <p className="create-error">{error}</p>}
+              <button type="submit" className="create-submit">
                 Post vlog
               </button>
             </div>
           </form>
-        </div>
+        </>
       )}
     </main>
   );

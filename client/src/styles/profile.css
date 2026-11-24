@@ -5,13 +5,15 @@
 }
 
 .profile-page {
-  --people-left: 170px;
-  --people-top: 780px;
-  --people-width: 260px;
+  --people-left: -247px;
+  --people-top: 683px;
+  --people-width: 1538px;
+  --people-height: 769px;
 
-  --phone-left: 1480px;
-  --phone-top: 160px;
-  --phone-width: 440px;
+  --phone-left: 1221px;
+  --phone-top: 163px;
+  --phone-width: 704px;
+  --phone-height: 935px;
 
   position: relative;
   box-sizing: border-box;
@@ -33,11 +35,13 @@
   left: var(--people-left);
   top: var(--people-top);
   width: var(--people-width);
+  height: var(--people-height);
 }
 .profile-bg-phone {
   left: var(--phone-left);
   top: var(--phone-top);
   width: var(--phone-width);
+  height: var(--phone-height);
 }
 
 .profile-panel {
@@ -284,49 +288,129 @@
   padding: 0 0 60px;
 }
 
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgba(0, 0, 0, 0.55);
-  display: grid;
-  place-items: center;
-  padding: 16px;
+.profile-page.modal-open .profile-bg {
+  z-index: 2;
 }
-.modal-card {
-  width: min(560px, 100%);
+
+.create-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #fff;
+}
+
+.create-modal {
+  position: absolute;
+  top: 124px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  box-sizing: border-box;
+  width: min(1184px, calc(100% - 48px));
+  display: grid;
+  grid-template-columns: 525px 1fr;
+  gap: 85px;
+  padding: 33px 38px 33px 20px;
   background: var(--blue);
   color: #fff;
-  border-radius: 22px;
-  padding: 28px;
-  display: grid;
-  gap: 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  border-radius: 28px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
-.modal-card h2 {
-  margin: 0 0 4px;
-}
-.modal-card label {
-  display: grid;
-  gap: 6px;
-  font-weight: 500;
-}
-.modal-card input,
-.modal-card textarea {
-  padding: 10px 12px;
+
+.create-close {
+  position: absolute;
+  top: 20px;
+  right: 28px;
+  background: none;
   border: 0;
-  border-radius: 8px;
-  font: inherit;
+  padding: 4px;
+  cursor: pointer;
+  line-height: 0;
 }
-.modal-actions {
+
+.create-upload {
+  display: grid;
+  place-items: center;
+  height: 573px;
+  background: #4468ff;
+  border-radius: 24px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+.create-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 85%;
+  padding: 8px 18px;
+  border: 1.5px solid #fff;
+  border-radius: 10px;
+  font-size: 24px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.create-upload-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.create-upload-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.create-fields {
   display: flex;
-  justify-content: flex-end;
-  gap: 12px;
+  flex-direction: column;
+  padding-top: 22px;
 }
-.modal-actions .btn-dark,
-.modal-actions .btn-light {
-  font-size: 18px;
-  padding: 8px 24px;
+.create-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 18px 14px 14px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.9);
+  color: #fff;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 500;
+  outline: none;
+  margin-bottom: 38px;
+}
+.create-input::placeholder {
+  color: #fff;
+  opacity: 1;
+}
+.create-input:focus {
+  border-bottom-width: 2px;
+}
+.create-textarea {
+  resize: none;
+  min-height: 64px;
+}
+
+.create-error {
+  margin: -20px 0 16px;
+  color: #ffd0d0;
+}
+
+.create-submit {
+  align-self: center;
+  width: 392px;
+  max-width: 100%;
+  margin-top: 30px;
+  padding: 14px 0;
+  background: #2f2d33;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 32px;
+  font-weight: 700;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.create-submit:hover {
+  filter: brightness(1.2);
 }
 
 @media (max-width: 1200px) {
@@ -342,6 +426,23 @@
   }
   .profile-bg {
     display: none;
+  }
+}
+@media (max-width: 1000px) {
+  .create-modal {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 24px;
+  }
+  .create-upload {
+    height: 240px;
+  }
+  .create-input {
+    font-size: 20px;
+    margin-bottom: 24px;
+  }
+  .create-submit {
+    font-size: 22px;
   }
 }
 @media (max-width: 800px) {
