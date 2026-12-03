@@ -155,6 +155,12 @@
   color: #ffd2d2;
 }
 
+.login-error--form {
+  position: static;
+  margin: 12px 0 0;
+  text-align: center;
+}
+
 /* --- Buton --- */
 .login-button {
   width: 344px;

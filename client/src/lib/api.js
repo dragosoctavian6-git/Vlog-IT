@@ -1,12 +1,20 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
+export const FILES_URL = API_URL.replace(/\/api\/?$/, '');
+
+export function fileUrl(path) {
+  if (!path) return '';
+  return path.startsWith('http') ? path : `${FILES_URL}${path}`;
+}
+
 export async function api(path, options = {}) {
-  const token = localStorage.getItem('vlog-it-token');
+  const isForm = options.body instanceof FormData;
+
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
+    credentials: 'include',
     headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.body && !isForm ? { 'Content-Type': 'application/json' } : {}),
       ...options.headers
     }
   });

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
-import { api } from "../lib/api.js";
-import "../styles/profile.css";
+import { api, fileUrl } from "../lib/api.js";
+import "../styles/ProfilePage.css";
+import VideoPlayerModal from "../components/VideoPlayerModal.jsx";
 
 function CameraIcon() {
   return (
@@ -90,17 +91,81 @@ function FilterIcon() {
   );
 }
 
-function ProfileVlogCard({ vlog }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+function captureFrame(file, atSeconds = 1, maxWidth = 640) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+
+    const done = (blob) => {
+      URL.revokeObjectURL(url);
+      resolve(blob);
+    };
+
+    video.onerror = () => done(null);
+    video.onloadedmetadata = () => {
+      const last = Number.isFinite(video.duration) ? video.duration - 0.1 : 0;
+      video.currentTime = Math.max(Math.min(atSeconds, last), 0.01);
+    };
+    video.onseeked = () => {
+      const scale = Math.min(1, maxWidth / video.videoWidth);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      canvas
+        .getContext("2d")
+        .drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(done, "image/jpeg", 0.85);
+    };
+
+    video.src = url;
+  });
+}
+
+function VlogThumb({ vlog, iconSize = 48 }) {
+  if (vlog.imageUrl) {
+    return <img src={fileUrl(vlog.imageUrl)} alt={vlog.title} />;
+  }
+  if (vlog.videoUrl) {
+    return (
+      <video
+        src={`${fileUrl(vlog.videoUrl)}#t=1`}
+        preload="metadata"
+        muted
+        playsInline
+        tabIndex={-1}
+      />
+    );
+  }
+  return <PlayIcon size={iconSize} />;
+}
+
+function ProfileVlogCard({ vlog, onOpenDetails, onPlay }) {
   const views = vlog.views ?? 0;
+  const playable = Boolean(vlog.videoUrl);
 
   return (
     <article className="pv-card">
-      <div className="pv-thumb">
-        {vlog.thumbnailUrl ? (
-          <img src={vlog.thumbnailUrl} alt={vlog.title} />
-        ) : (
-          <PlayIcon />
+      <div
+        className={`pv-thumb${playable ? " playable" : ""}`}
+        onClick={() => playable && onPlay(vlog)}
+        role={playable ? "button" : undefined}
+        tabIndex={playable ? 0 : undefined}
+        aria-label={playable ? `Reda ${vlog.title}` : undefined}
+        onKeyDown={(e) => {
+          if (playable && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            onPlay(vlog);
+          }
+        }}
+      >
+        <VlogThumb vlog={vlog} />
+        {playable && (
+          <span className="pv-play" aria-hidden="true">
+            ▶
+          </span>
         )}
       </div>
       <div className="pv-meta">
@@ -111,17 +176,11 @@ function ProfileVlogCard({ vlog }) {
           <button
             type="button"
             className="pv-dots"
-            aria-label="Optiuni"
-            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="Detalii video"
+            onClick={() => onOpenDetails(vlog)}
           >
             ⋮
           </button>
-          {menuOpen && (
-            <div className="pv-dropdown">
-              <button type="button">Editeaza</button>
-              <button type="button">Sterge</button>
-            </div>
-          )}
         </div>
       </div>
       <div className="pv-views">
@@ -133,47 +192,91 @@ function ProfileVlogCard({ vlog }) {
 }
 
 export default function ProfilePage() {
-  // const { user } = useAuth();
-  const { user: authUser } = useAuth();
+  // IMPORTANT: AuthContext trebuie sa expuna si setUser (vezi nota din mesaj)
+  const { user: authUser, setUser } = useAuth();
   const user = authUser || {};
+
   const [vlogs, setVlogs] = useState([]);
   const [error, setError] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
   const [videoFile, setVideoFile] = useState(null);
+  const [posting, setPosting] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
+  const [selectedVlog, setSelectedVlog] = useState(null);
+  const [playingVlog, setPlayingVlog] = useState(null);
+
+  // filtre
   const [showFilters, setShowFilters] = useState(false);
   const [sort, setSort] = useState("newest");
+  const filtersRef = useRef(null);
+
+  // edit profile
+  const [showEdit, setShowEdit] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState("");
 
   async function loadVlogs() {
     try {
-      const { vlogs: allVlogs } = await api("/vlogs");
-      setVlogs(allVlogs.filter((vlog) => vlog.creator?._id === user.id));
+      const { vlogs: mine } = await api("/vlogs/mine");
+      setVlogs(mine);
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  function updateViews(id, views) {
+    setVlogs((current) =>
+      current.map((vlog) => (vlog._id === id ? { ...vlog, views } : vlog)),
+    );
+    setPlayingVlog((current) =>
+      current?._id === id ? { ...current, views } : current,
+    );
   }
 
   useEffect(() => {
     loadVlogs();
   }, []);
 
+  useEffect(() => {
+    if (!selectedVlog) return;
+    const onKey = (e) => e.key === "Escape" && setSelectedVlog(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedVlog]);
+
+  // inchide dropdown-ul de filtre la click in afara lui
+  useEffect(() => {
+    if (!showFilters) return;
+    const onClick = (e) => {
+      if (filtersRef.current && !filtersRef.current.contains(e.target)) {
+        setShowFilters(false);
+      }
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [showFilters]);
+
   async function createVlog(event) {
     event.preventDefault();
     setError("");
+    setPosting(true);
     try {
-      await api("/vlogs", {
-        method: "POST",
-        body: JSON.stringify({
-          title,
-          description,
-          tags: tags
-            .split(",")
-            .map((tag) => tag.trim())
-            .filter(Boolean),
-        }),
-      });
+      const form = new FormData();
+      form.append("title", title);
+      form.append("description", description);
+      form.append("tags", tags);
+
+      if (videoFile) {
+        form.append("video", videoFile);
+        const frame = await captureFrame(videoFile);
+        if (frame) form.append("thumbnail", frame, "thumbnail.jpg");
+      }
+
+      await api("/vlogs", { method: "POST", body: form });
       setTitle("");
       setDescription("");
       setTags("");
@@ -182,6 +285,49 @@ export default function ProfilePage() {
       await loadVlogs();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setPosting(false);
+    }
+  }
+
+  async function deleteVlog() {
+    if (!selectedVlog) return;
+    setError("");
+    try {
+      await api(`/vlogs/${selectedVlog._id}`, { method: "DELETE" });
+      setSelectedVlog(null);
+      await loadVlogs();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  // ---------- Edit profile ----------
+  function openEdit() {
+    setEditName(user.name || "");
+    setEditPhone(user.phone || "");
+    setEditError("");
+    setShowEdit(true);
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    setEditError("");
+    setSaving(true);
+    try {
+      const { user: updated } = await api("/auth/me", {
+        method: "PUT",
+        body: JSON.stringify({
+          name: editName.trim(),
+          phone: editPhone.trim(),
+        }),
+      });
+      setUser(updated);
+      setShowEdit(false);
+    } catch (err) {
+      setEditError(err.message);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -196,7 +342,11 @@ export default function ProfilePage() {
   }, [vlogs, sort]);
 
   return (
-    <main className={`profile-page${showCreate ? " modal-open" : ""}`}>
+    <main
+      className={`profile-page${
+        showCreate || showEdit ? " modal-open" : ""
+      }${showEdit ? " edit-modal-open" : ""}`}
+    >
       <img
         className="profile-bg profile-bg-people"
         src="/images/people.png"
@@ -225,7 +375,7 @@ export default function ProfilePage() {
               <span className="profile-subs">
                 Subscribers : {user.subscribers ?? 0}
               </span>
-              <button type="button" className="btn-dark">
+              <button type="button" className="btn-dark" onClick={openEdit}>
                 Edit Profile
               </button>
             </div>
@@ -241,7 +391,7 @@ export default function ProfilePage() {
             Create Post
           </button>
           <h2 className="profile-section-title">My Vlogs</h2>
-          <div className="filters-wrap">
+          <div className="filters-wrap" ref={filtersRef}>
             <button
               type="button"
               className="btn-dark btn-filters"
@@ -286,11 +436,16 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {error && <p className="profile-error">{error}</p>}
+        {error && !showCreate && <p className="profile-error">{error}</p>}
 
         <div className="pv-grid">
           {sortedVlogs.map((vlog) => (
-            <ProfileVlogCard key={vlog._id} vlog={vlog} />
+            <ProfileVlogCard
+              key={vlog._id}
+              vlog={vlog}
+              onOpenDetails={setSelectedVlog}
+              onPlay={setPlayingVlog}
+            />
           ))}
         </div>
         {vlogs.length === 0 && (
@@ -352,12 +507,131 @@ export default function ProfilePage() {
                 onChange={(e) => setTags(e.target.value)}
               />
               {error && <p className="create-error">{error}</p>}
-              <button type="submit" className="create-submit">
-                Post vlog
+              <button
+                type="submit"
+                className="create-submit"
+                disabled={posting}
+              >
+                {posting ? "Posting..." : "Post vlog"}
               </button>
             </div>
           </form>
         </>
+      )}
+
+      {showEdit && (
+        <>
+          <div
+            className="create-backdrop"
+            onClick={() => setShowEdit(false)}
+          />
+          <form
+            className="profile-edit-modal"
+            onSubmit={saveProfile}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="profile-edit-title"
+          >
+            <button
+              type="button"
+              className="create-close"
+              aria-label="Inchide"
+              onClick={() => setShowEdit(false)}
+            >
+              <CloseIcon />
+            </button>
+
+            <h2 id="profile-edit-title">Edit profile</h2>
+            <div className="profile-edit-fields">
+              <label>
+                <span>Nume</span>
+                <input
+                  placeholder="Numele complet"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  required
+                  maxLength="160"
+                />
+              </label>
+              <label>
+                <span>Număr de telefon</span>
+                <input
+                  type="tel"
+                  placeholder="Număr de telefon"
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  required
+                  maxLength="16"
+                  pattern="\+?[0-9\s-]{9,15}"
+                  title="Introdu un număr de telefon valid."
+                />
+              </label>
+              {editError && <p className="profile-edit-error">{editError}</p>}
+              <button
+                type="submit"
+                className="profile-edit-submit"
+                disabled={saving}
+              >
+                {saving ? "Saving..." : "Save changes"}
+              </button>
+            </div>
+          </form>
+        </>
+      )}
+
+      {selectedVlog && (
+        <>
+          <div className="vd-backdrop" onClick={() => setSelectedVlog(null)} />
+          <div
+            className="vd-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Detalii video"
+          >
+            <button
+              type="button"
+              className="create-close"
+              aria-label="Inchide"
+              onClick={() => setSelectedVlog(null)}
+            >
+              <CloseIcon />
+            </button>
+
+            <div className="vd-preview">
+              <VlogThumb vlog={selectedVlog} iconSize={56} />
+            </div>
+
+            <dl className="vd-fields">
+              <div className="vd-field">
+                <dt>Video name:</dt>
+                <dd>{selectedVlog.title}</dd>
+              </div>
+              <div className="vd-field">
+                <dt>Description:</dt>
+                <dd>{selectedVlog.description || "—"}</dd>
+              </div>
+              <div className="vd-field">
+                <dt>Tags:</dt>
+                <dd>
+                  {selectedVlog.tags?.length
+                    ? selectedVlog.tags.join(", ")
+                    : "NONE"}
+                </dd>
+              </div>
+            </dl>
+
+            <button type="button" className="vd-delete" onClick={deleteVlog}>
+              Delete video
+            </button>
+          </div>
+        </>
+      )}
+      {playingVlog && (
+        <VideoPlayerModal
+          vlog={playingVlog}
+          onClose={() => setPlayingVlog(null)}
+          onViewsChange={updateViews}
+        />
       )}
     </main>
   );

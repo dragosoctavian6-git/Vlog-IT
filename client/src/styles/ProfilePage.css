@@ -210,6 +210,30 @@
   height: 100%;
   object-fit: cover;
 }
+.pv-thumb video,
+.vd-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.pv-thumb.playable {
+  position: relative;
+  cursor: pointer;
+}
+.pv-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 40px;
+  background: rgba(0, 0, 0, 0.18);
+  transition: background 0.15s;
+}
+.pv-thumb.playable:hover .pv-play {
+  background: rgba(0, 0, 0, 0.38);
+}
 .pv-meta {
   display: flex;
   align-items: flex-start;
@@ -292,6 +316,12 @@
   z-index: 2;
 }
 
+/* Cand modalul e deschis, panoul cu vlogurile iese din layout,
+   deci pagina are doar inaltimea modalului (fara alb in plus). */
+.profile-page.modal-open .profile-panel {
+  display: none;
+}
+
 .create-backdrop {
   position: absolute;
   inset: 0;
@@ -300,13 +330,11 @@
 }
 
 .create-modal {
-  position: absolute;
-  top: 124px;
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative; /* in flux, nu absolute: pagina se potriveste pe el */
   z-index: 3;
   box-sizing: border-box;
-  width: min(1184px, calc(100% - 48px));
+  width: min(1184px, 100%);
+  margin: 8px auto 0;
   display: grid;
   grid-template-columns: 525px 1fr;
   gap: 85px;
@@ -413,6 +441,230 @@
   filter: brightness(1.2);
 }
 
+.profile-edit-modal {
+  position: relative;
+  z-index: 3;
+  box-sizing: border-box;
+  width: min(703px, calc(100vw - 32px));
+  margin: 8px auto 0;
+  padding: 48px 72px;
+  background: var(--blue);
+  color: #fff;
+  border-radius: 32px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+
+.profile-edit-modal h2 {
+  margin: 0 0 34px;
+  text-align: center;
+  font-size: 38px;
+  font-weight: 700;
+}
+
+.profile-edit-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.profile-edit-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.6);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.profile-edit-fields label:focus-within {
+  border-bottom-color: #fff;
+}
+
+.profile-edit-fields input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.profile-edit-fields input::placeholder { color: #fff; opacity: 0.8; }
+
+.profile-edit-error { margin: -18px 0 0; color: #ffd2d2; font-weight: 600; }
+
+.profile-edit-submit {
+  align-self: center;
+  width: 344px;
+  max-width: 100%;
+  min-height: 64px;
+  margin: 8px auto 0;
+  border: 0;
+  border-radius: 16px;
+  background: #322f33;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font: inherit;
+  font-size: 28px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-edit-submit:hover:not(:disabled) { background: #1f1d20; }
+.profile-edit-submit:disabled { cursor: wait; opacity: 0.7; }
+
+@media (max-width: 560px), (max-height: 760px) {
+  .profile-edit-modal {
+    padding: 48px 36px;
+  }
+  .profile-edit-modal h2 { margin-bottom: 38px; font-size: 32px; }
+  .profile-edit-fields { gap: 26px; }
+}
+
+.vd-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1001; /* peste .create-backdrop; ajusteaza daca backdrop-ul tau are alt z-index */
+  box-sizing: border-box;
+  width: min(1184px, 92vw);
+  display: grid;
+  grid-template-columns: 525px 1fr;
+  grid-template-areas:
+    "preview fields"
+    "delete  delete";
+  column-gap: 84px;
+  row-gap: 48px;
+  padding: 32px 36px 40px 20px;
+  background: #2b4fd8;
+  border-radius: 32px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-family: "Montserrat", sans-serif;
+}
+
+.vd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: transparent;
+}
+
+.vd-modal .create-close {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.vd-preview {
+  grid-area: preview;
+  height: 302px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #4468ff;
+  border-radius: 24px;
+  overflow: hidden;
+  pointer-events: none; /* previzualizare statica: nu se poate deschide/reda */
+  user-select: none;
+}
+
+.vd-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vd-fields {
+  grid-area: fields;
+  margin: 0;
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.vd-field {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.vd-field dt {
+  flex: 0 0 auto;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.vd-field dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 22px;
+  font-weight: 600;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vd-delete {
+  grid-area: delete;
+  justify-self: center;
+  width: 392px;
+  height: 70px;
+  border: none;
+  border-radius: 16px;
+  background: #322f33;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font-family: inherit;
+  font-size: 34px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.vd-delete:hover {
+  background: #1f1d20;
+  transform: translateY(-1px);
+}
+
+.vd-delete:active {
+  transform: translateY(1px);
+}
+
+.vd-delete:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .vd-modal {
+    grid-template-columns: 1fr;
+    grid-template-areas: "preview" "fields" "delete";
+    padding: 64px 20px 28px;
+  }
+  .vd-delete {
+    width: 100%;
+    font-size: 26px;
+  }
+}
+
 @media (max-width: 1200px) {
   .pv-grid {
     gap: 70px 40px;
@@ -428,6 +680,11 @@
     display: none;
   }
 }
+
+.profile-page.edit-modal-open .profile-bg-people {
+  display: block;
+}
+
 @media (max-width: 1000px) {
   .create-modal {
     grid-template-columns: 1fr;

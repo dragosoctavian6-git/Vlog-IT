@@ -7,6 +7,33 @@ body,
   padding: 0;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: #fff;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  background: #fff;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#root > main {
+  flex: 1 0 auto;
+}
+
 .navbar {
   position: relative;
   z-index: 10;
@@ -61,6 +88,9 @@ body,
   padding: 6px 14px;
   border: 2px solid transparent;
   border-radius: 4px;
+}
+.navbar__links .navbar__auth--circled {
+  border-color: #fff;
 }
 .navbar__links .navbar__auth.active {
   border-color: #fff;

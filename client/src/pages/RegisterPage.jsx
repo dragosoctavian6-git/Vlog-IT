@@ -42,6 +42,7 @@ export default function RegisterPage() {
         phone: form.get("phone"),
         email: form.get("email"),
         password,
+        confirmPassword: form.get("confirmPassword"),
       });
       navigate("/profile");
     } catch (err) {
@@ -87,6 +88,7 @@ export default function RegisterPage() {
                   type="tel"
                   placeholder="Telephone"
                   autoComplete="tel"
+                  required
                 />
               </label>
               <label className="register-field">

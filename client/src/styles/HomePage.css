@@ -39,16 +39,6 @@
   overflow: hidden;
 }
 
-.home-top__corners {
-  position: absolute;
-  left: 34px;
-  top: 125px;
-  width: 1852px;
-  height: 930px;
-  object-fit: fill;
-  pointer-events: none;
-}
-
 .home-top__people {
   position: absolute;
   width: 1538px;
@@ -184,4 +174,275 @@
 }
 .home-social a:hover {
   transform: scale(1.15);
+}
+/* ============ Colțuri (doar medium / small) ============ */
+.home-corners {
+  display: none;
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+.home-corners span {
+  position: absolute;
+  width: var(--arm-x);
+  height: var(--arm-y);
+  border: 2px solid #202020;
+  border-radius: var(--corner-r);
+}
+.home-corners .tl {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: var(--corner-r) 0 0 0;
+}
+.home-corners .tr {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+  border-radius: 0 var(--corner-r) 0 0;
+}
+.home-corners .bl {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+  border-radius: 0 0 0 var(--corner-r);
+}
+.home-corners .br {
+  bottom: 0;
+  right: 0;
+  border-left: 0;
+  border-top: 0;
+  border-radius: 0 0 var(--corner-r) 0;
+}
+
+.home-top,
+.home-top__people,
+.home-banner {
+  z-index: 1;
+}
+.home-top {
+  z-index: 1;
+}
+
+/*  MEDIUM: 1180 x 2000 */
+.home-stage[data-layout="medium"] {
+  width: 1180px;
+  height: 2000px;
+}
+.home-stage[data-layout="medium"] .home-corners {
+  display: block;
+  --arm-x: 140px;
+  --arm-y: 100px;
+  --corner-r: 40px;
+  top: 116px;
+  left: 21px;
+  width: 1138px;
+  height: 861px;
+}
+
+/* top */
+.home-stage[data-layout="medium"] .home-top {
+  width: 1180px;
+  height: 1000px;
+}
+.home-stage[data-layout="medium"] .home-top__people {
+  width: 1193px;
+  height: 596px;
+  left: -315px;
+  top: 677px;
+}
+.home-stage[data-layout="medium"] .home-top__turtle {
+  width: 331px;
+  height: 331px;
+  left: 53px;
+  top: 258px;
+}
+.home-stage[data-layout="medium"] .home-top__logo {
+  width: 246px;
+  height: 272.5px;
+  left: 497px;
+  top: 258px;
+}
+.home-stage[data-layout="medium"] .home-top__vlogs {
+  left: 620px;
+  top: 578px;
+  font-size: 128px;
+}
+.home-stage[data-layout="medium"] .home-top__phone {
+  width: 484px;
+  height: 642.7px;
+  left: 817px;
+  top: 357px;
+}
+
+/* banner */
+.home-stage[data-layout="medium"] .home-banner {
+  width: 1177px;
+  height: 147px;
+  left: 3px;
+  top: 1000px;
+}
+.home-stage[data-layout="medium"] .home-banner h1,
+.home-stage[data-layout="medium"] .home-banner h1.home-banner__single {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  line-height: 44px;
+}
+.home-stage[data-layout="medium"] .home-banner br,
+.home-stage[data-layout="small"] .home-banner br {
+  display: none;
+}
+
+/* bottom */
+.home-stage[data-layout="medium"] .home-bottom {
+  width: 1180px;
+  height: 2000px;
+  clip-path: inset(1147px 0 0 0);
+}
+.home-stage[data-layout="medium"] .home-bottom__phone {
+  left: 35px;
+  top: 1289px;
+  width: 535.7px;
+  height: 711.3px;
+  transform: scaleX(-1);
+}
+.home-stage[data-layout="medium"] .home-bottom__turtle {
+  width: 502px;
+  height: 502px;
+  left: 607px;
+  top: 1215px;
+}
+.home-stage[data-layout="medium"] .home-bottom__people {
+  width: 1030.3px;
+  height: 515.2px;
+  left: 571px;
+  top: 1527px;
+  transform: rotate(-27.35deg);
+}
+.home-stage[data-layout="medium"] .home-social {
+  width: 524px;
+  left: calc(50% - 262px);
+  top: 1945px;
+  bottom: auto;
+  transform: translateY(-50%);
+  font-size: 66px;
+}
+
+/* SMALL: 440 x 1434 */
+.home-stage[data-layout="small"] {
+  width: 440px;
+  height: 1434px;
+}
+.home-stage[data-layout="small"] .home-corners {
+  display: block;
+  --arm-x: 50px;
+  --arm-y: 60px;
+  --corner-r: 20px;
+  top: 88px;
+  left: 13px;
+  width: 413px;
+  height: 670px;
+}
+
+/* top */
+.home-stage[data-layout="small"] .home-top {
+  width: 440px;
+  height: 775px;
+}
+.home-stage[data-layout="small"] .home-top__people {
+  width: 757px;
+  height: 378px;
+  left: -211px;
+  top: 569px;
+}
+.home-stage[data-layout="small"] .home-top__turtle {
+  width: 200px;
+  height: 200px;
+  left: 0;
+  top: 100px;
+}
+.home-stage[data-layout="small"] .home-top__logo {
+  width: 120.6px;
+  height: 133.6px;
+  left: 160px;
+  top: 301px;
+}
+.home-stage[data-layout="small"] .home-top__vlogs {
+  left: 220px;
+  top: 452px;
+  font-size: 48px;
+}
+.home-stage[data-layout="small"] .home-top__phone {
+  width: 286.7px;
+  height: 380.7px;
+  left: 283px;
+  top: 292px;
+}
+
+/* banner */
+.home-stage[data-layout="small"] .home-banner {
+  width: 440px;
+  height: 115px;
+  left: 0;
+  top: 775px;
+}
+.home-stage[data-layout="small"] .home-banner h1,
+.home-stage[data-layout="small"] .home-banner h1.home-banner__single {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 26px;
+}
+
+/* bottom */
+.home-stage[data-layout="small"] .home-bottom {
+  width: 440px;
+  height: 1434px;
+  clip-path: inset(890px 0 0 0);
+}
+.home-stage[data-layout="small"] .home-bottom__phone {
+  left: -81px;
+  top: 1019px;
+  width: 314.3px;
+  height: 417.3px;
+  transform: scaleX(-1);
+}
+.home-stage[data-layout="small"] .home-bottom__turtle {
+  width: 224px;
+  height: 224px;
+  left: 220px;
+  top: 977px;
+}
+.home-stage[data-layout="small"] .home-bottom__people {
+  width: 409px;
+  height: 204px;
+  left: 197px;
+  top: 1246px;
+  transform: rotate(-40.83deg);
+}
+.home-stage[data-layout="small"] .home-social {
+  width: 288px;
+  left: calc(50% - 144px);
+  top: 1405px;
+  bottom: auto;
+  transform: translateY(-50%);
+  font-size: 36px;
 }

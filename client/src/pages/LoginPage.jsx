@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
 import "../styles/LoginPage.css";
 
 const FRAME_W = 1920;
-const FRAME_H = 983; // 1080 - navbar (97)
+const FRAME_H = 983;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function MailIcon() {
@@ -60,8 +61,12 @@ function LockIcon() {
 }
 
 export default function LoginPage() {
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const frameRef = useRef(null);
   const stageRef = useRef(null);
 
@@ -91,13 +96,25 @@ export default function LoginPage() {
     return next;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const next = validate();
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    console.log("Login (doar frontend):", { email: form.email.trim() });
+    setBusy(true);
+    setError("");
+    try {
+      await signIn("/auth/login", {
+        email: form.email.trim(),
+        password: form.password,
+      });
+      navigate("/profile");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -184,9 +201,14 @@ export default function LoginPage() {
                 )}
               </div>
 
-              <button type="submit" className="login-button">
-                Log in
+              <button type="submit" className="login-button" disabled={busy}>
+                {busy ? "Se conecteaza..." : "Log in"}
               </button>
+              {error && (
+                <p className="login-error login-error--form" role="alert">
+                  {error}
+                </p>
+              )}
             </form>
 
             <Link to="/forgot-password" className="login-forgot">
