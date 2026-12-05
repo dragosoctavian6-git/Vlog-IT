@@ -237,15 +237,31 @@ router.post("/:id/like", requireAuth, async (req, res, next) => {
       return res.status(400).json({ message: "ID de vlog invalid." });
     }
 
-    const vlog = await Vlog.findById(req.params.id);
-    if (!vlog) return res.status(404).json({ message: "Vlogul nu a fost gasit." });
     const userId = new mongoose.Types.ObjectId(user.id);
-    const alreadyLiked = vlog.likes.some((id) => id.equals(userId));
-    vlog.likes = alreadyLiked
-      ? vlog.likes.filter((id) => !id.equals(userId))
-      : [...vlog.likes, userId];
-    await vlog.save();
-    res.json({ likes: vlog.likes.length, liked: !alreadyLiked });
+    const unlikedVlog = await Vlog.findOneAndUpdate(
+      { _id: req.params.id, likes: userId },
+      { $pull: { likes: userId } },
+      { new: true },
+    );
+    if (unlikedVlog) {
+      return res.json({ likes: unlikedVlog.likes.length, liked: false });
+    }
+
+    const likedVlog = await Vlog.findOneAndUpdate(
+      { _id: req.params.id, likes: { $ne: userId } },
+      { $addToSet: { likes: userId } },
+      { new: true },
+    );
+    if (likedVlog) {
+      return res.json({ likes: likedVlog.likes.length, liked: true });
+    }
+
+    const vlog = await Vlog.findById(req.params.id).select("likes");
+    if (!vlog) return res.status(404).json({ message: "Vlogul nu a fost gasit." });
+    res.json({
+      likes: vlog.likes.length,
+      liked: vlog.likes.some((id) => id.equals(userId)),
+    });
   } catch (error) {
     next(error);
   }

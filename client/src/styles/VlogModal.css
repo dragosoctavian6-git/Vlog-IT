@@ -260,8 +260,10 @@
   cursor: pointer;
 }
 .modal-like .like-icon {
-  width: 1.1em;
-  height: 1.1em;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  image-rendering: pixelated;
   filter: grayscale(0.7);
   transition:
     filter 0.15s,

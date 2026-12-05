@@ -1,4 +1,3 @@
-/* --- Baza --- */
 .home {
   --blue: #2a4fd6;
   font-family: "Montserrat", sans-serif;
@@ -29,7 +28,6 @@
   transform-origin: 0 0;
 }
 
-/* --- Top --- */
 .home-top {
   position: absolute;
   top: 0;
@@ -86,7 +84,6 @@
   top: 163px;
 }
 
-/* --- Banner --- */
 .home-banner {
   position: absolute;
   z-index: 2;
@@ -101,7 +98,7 @@
   width: 1316px;
   height: 168px;
   left: calc(50% - 1316px / 2);
-  top: 28px; /* 1126 - 1098 */
+  top: 28px;
   margin: 0;
   font-family: "Montserrat", sans-serif;
   font-style: normal;
@@ -119,7 +116,6 @@
   justify-content: center;
 }
 
-/* --- Bottom --- */
 .home-bottom {
   position: absolute;
   top: 0;
@@ -156,26 +152,6 @@
   transform-origin: center;
 }
 
-.home-social {
-  position: absolute;
-  width: 442px;
-  left: calc(50% - 442px / 2);
-  top: 95.6%;
-  bottom: 1.45%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 56px;
-  line-height: 1;
-}
-.home-social a {
-  color: var(--blue);
-  transition: transform 0.15s;
-}
-.home-social a:hover {
-  transform: scale(1.15);
-}
-/* ============ Colțuri (doar medium / small) ============ */
 .home-corners {
   display: none;
   position: absolute;
@@ -227,10 +203,9 @@
   z-index: 1;
 }
 
-/*  MEDIUM: 1180 x 2000 */
 .home-stage[data-layout="medium"] {
   width: 1180px;
-  height: 2000px;
+  height: 2150px;
 }
 .home-stage[data-layout="medium"] .home-corners {
   display: block;
@@ -243,7 +218,6 @@
   height: 861px;
 }
 
-/* top */
 .home-stage[data-layout="medium"] .home-top {
   width: 1180px;
   height: 1000px;
@@ -278,7 +252,6 @@
   top: 357px;
 }
 
-/* banner */
 .home-stage[data-layout="medium"] .home-banner {
   width: 1177px;
   height: 147px;
@@ -304,15 +277,14 @@
   display: none;
 }
 
-/* bottom */
 .home-stage[data-layout="medium"] .home-bottom {
   width: 1180px;
-  height: 2000px;
+  height: 2150px;
   clip-path: inset(1147px 0 0 0);
 }
 .home-stage[data-layout="medium"] .home-bottom__phone {
   left: 35px;
-  top: 1289px;
+  top: 1439px;
   width: 535.7px;
   height: 711.3px;
   transform: scaleX(-1);
@@ -326,23 +298,14 @@
 .home-stage[data-layout="medium"] .home-bottom__people {
   width: 1030.3px;
   height: 515.2px;
-  left: 571px;
-  top: 1527px;
+  left: 530px;
+  top: 1550px;
   transform: rotate(-27.35deg);
 }
-.home-stage[data-layout="medium"] .home-social {
-  width: 524px;
-  left: calc(50% - 262px);
-  top: 1945px;
-  bottom: auto;
-  transform: translateY(-50%);
-  font-size: 66px;
-}
 
-/* SMALL: 440 x 1434 */
 .home-stage[data-layout="small"] {
   width: 440px;
-  height: 1434px;
+  height: 1580px;
 }
 .home-stage[data-layout="small"] .home-corners {
   display: block;
@@ -355,7 +318,6 @@
   height: 670px;
 }
 
-/* top */
 .home-stage[data-layout="small"] .home-top {
   width: 440px;
   height: 775px;
@@ -390,7 +352,6 @@
   top: 292px;
 }
 
-/* banner */
 .home-stage[data-layout="small"] .home-banner {
   width: 440px;
   height: 115px;
@@ -412,15 +373,14 @@
   line-height: 26px;
 }
 
-/* bottom */
 .home-stage[data-layout="small"] .home-bottom {
   width: 440px;
-  height: 1434px;
+  height: 1580px;
   clip-path: inset(890px 0 0 0);
 }
 .home-stage[data-layout="small"] .home-bottom__phone {
-  left: -81px;
-  top: 1019px;
+  left: -40px;
+  top: 1165px;
   width: 314.3px;
   height: 417.3px;
   transform: scaleX(-1);
@@ -434,15 +394,7 @@
 .home-stage[data-layout="small"] .home-bottom__people {
   width: 409px;
   height: 204px;
-  left: 197px;
-  top: 1246px;
+  left: 250px;
+  top: 1430px;
   transform: rotate(-40.83deg);
-}
-.home-stage[data-layout="small"] .home-social {
-  width: 288px;
-  left: calc(50% - 144px);
-  top: 1405px;
-  bottom: auto;
-  transform: translateY(-50%);
-  font-size: 36px;
 }

@@ -3,7 +3,12 @@ import { api, fileUrl } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import "../styles/VlogModal.css";
 
-export default function VlogModal({ vlog, onClose, onViewsChange }) {
+export default function VlogModal({
+  vlog,
+  onClose,
+  onViewsChange,
+  onLikesChange,
+}) {
   const { user } = useAuth();
   const viewRecorded = useRef(false);
   const [playing, setPlaying] = useState(false);
@@ -11,12 +16,22 @@ export default function VlogModal({ vlog, onClose, onViewsChange }) {
   const [liked, setLiked] = useState(
     Boolean(user && vlog.likes?.includes(user.id)),
   );
-  const [likes, setLikes] = useState(vlog.likes?.length || 0);
+  const [likes, setLikes] = useState(
+    vlog.likesCount ?? vlog.likes?.length ?? 0,
+  );
   const [comments, setComments] = useState([]);
   const [showComments, setShowComments] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [loadingComments, setLoadingComments] = useState(true);
+  const [likePending, setLikePending] = useState(false);
+
+  useEffect(() => {
+    setLiked(
+      Boolean(user && vlog.likes?.some((id) => String(id) === String(user.id))),
+    );
+    setLikes(vlog.likesCount ?? vlog.likes?.length ?? 0);
+  }, [user?.id, vlog.likes]);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -52,17 +67,26 @@ export default function VlogModal({ vlog, onClose, onViewsChange }) {
   }
 
   async function toggleLike() {
-    if (!user) {
-      setError("Autentifica-te pentru a vota.");
+    if (!user || likePending) {
+      if (!user) setError("Autentifica-te pentru a vota.");
       return;
     }
+    setLikePending(true);
     try {
       const result = await api(`/vlogs/${vlog._id}/like`, { method: "POST" });
+      const userId = String(user.id);
+      const nextLikes = (vlog.likes || []).filter(
+        (id) => String(id) !== userId,
+      );
+      if (result.liked) nextLikes.push(userId);
       setLiked(result.liked);
       setLikes(result.likes);
+      onLikesChange?.(vlog._id, nextLikes, result.likes);
       setError("");
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLikePending(false);
     }
   }
 
@@ -244,6 +268,7 @@ export default function VlogModal({ vlog, onClose, onViewsChange }) {
             type="button"
             className={liked ? "modal-like liked" : "modal-like"}
             onClick={toggleLike}
+            disabled={likePending}
             aria-pressed={liked}
             aria-label={liked ? "Elimina votul" : "Voteaza"}
           >
@@ -258,21 +283,12 @@ export default function VlogModal({ vlog, onClose, onViewsChange }) {
 
 function Turtle() {
   return (
-    <svg className="like-icon" viewBox="0 0 60 64" aria-hidden="true">
-      <path d="M30 2l6 9H24z" fill="#3f9a3b" />
-      <path d="M8 30l-6 10 10 2zM52 30l6 10-10 2z" fill="#3f9a3b" />
-      <path d="M22 54l8 8 8-8z" fill="#3f9a3b" />
-      <path
-        d="M30 8c14 0 22 10 22 24S42 56 30 56 8 46 8 32 16 8 30 8z"
-        fill="#f5a31a"
-      />
-      <path
-        d="M30 18l8 5v9l-8 5-8-5v-9z"
-        fill="none"
-        stroke="#e2711d"
-        strokeWidth="2.5"
-      />
-    </svg>
+    <img
+      className="like-icon"
+      src="/images/testoasa.png"
+      alt=""
+      aria-hidden="true"
+    />
   );
 }
 

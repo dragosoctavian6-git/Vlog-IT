@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { api, fileUrl } from "../lib/api.js";
 import "../styles/ProfilePage.css";
-import VideoPlayerModal from "../components/VideoPlayerModal.jsx";
+import VlogModal from "../components/VlogModal.jsx";
 
 function CameraIcon() {
   return (
@@ -192,7 +192,6 @@ function ProfileVlogCard({ vlog, onOpenDetails, onPlay }) {
 }
 
 export default function ProfilePage() {
-  // IMPORTANT: AuthContext trebuie sa expuna si setUser (vezi nota din mesaj)
   const { user: authUser, setUser } = useAuth();
   const user = authUser || {};
 
@@ -205,12 +204,20 @@ export default function ProfilePage() {
   const [posting, setPosting] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [selectedVlog, setSelectedVlog] = useState(null);
+  const [vlogDraft, setVlogDraft] = useState({
+    title: "",
+    description: "",
+    tags: "",
+  });
+  const [savingVlog, setSavingVlog] = useState(false);
+  const [vlogEditError, setVlogEditError] = useState("");
   const [playingVlog, setPlayingVlog] = useState(null);
 
   // filtre
   const [showFilters, setShowFilters] = useState(false);
   const [sort, setSort] = useState("newest");
   const filtersRef = useRef(null);
+  const vlogDescriptionRef = useRef(null);
 
   // edit profile
   const [showEdit, setShowEdit] = useState(false);
@@ -237,6 +244,17 @@ export default function ProfilePage() {
     );
   }
 
+  function updateLikes(id, likes, likesCount) {
+    setVlogs((current) =>
+      current.map((vlog) =>
+        vlog._id === id ? { ...vlog, likes, likesCount } : vlog,
+      ),
+    );
+    setPlayingVlog((current) =>
+      current?._id === id ? { ...current, likes, likesCount } : current,
+    );
+  }
+
   useEffect(() => {
     loadVlogs();
   }, []);
@@ -247,6 +265,13 @@ export default function ProfilePage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedVlog]);
+
+  useEffect(() => {
+    const textarea = vlogDescriptionRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [selectedVlog, vlogDraft.description]);
 
   // inchide dropdown-ul de filtre la click in afara lui
   useEffect(() => {
@@ -299,6 +324,53 @@ export default function ProfilePage() {
       await loadVlogs();
     } catch (err) {
       setError(err.message);
+    }
+  }
+
+  function openVlogDetails(vlog) {
+    setSelectedVlog(vlog);
+    setVlogDraft({
+      title: vlog.title || "",
+      description: vlog.description || "",
+      tags: vlog.tags?.join(", ") || "",
+    });
+    setVlogEditError("");
+  }
+
+  const vlogHasChanges =
+    selectedVlog &&
+    (vlogDraft.title !== selectedVlog.title ||
+      vlogDraft.description !== selectedVlog.description ||
+      vlogDraft.tags !== (selectedVlog.tags?.join(", ") || ""));
+
+  async function saveVlog(event) {
+    event.preventDefault();
+    if (!selectedVlog || !vlogHasChanges) return;
+
+    setVlogEditError("");
+    setSavingVlog(true);
+    try {
+      const { vlog: updated } = await api(`/vlogs/${selectedVlog._id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          title: vlogDraft.title.trim(),
+          description: vlogDraft.description.trim(),
+          tags: vlogDraft.tags,
+        }),
+      });
+      setVlogs((current) =>
+        current.map((vlog) => (vlog._id === updated._id ? updated : vlog)),
+      );
+      setSelectedVlog(updated);
+      setVlogDraft({
+        title: updated.title,
+        description: updated.description,
+        tags: updated.tags?.join(", ") || "",
+      });
+    } catch (err) {
+      setVlogEditError(err.message);
+    } finally {
+      setSavingVlog(false);
     }
   }
 
@@ -443,7 +515,7 @@ export default function ProfilePage() {
             <ProfileVlogCard
               key={vlog._id}
               vlog={vlog}
-              onOpenDetails={setSelectedVlog}
+              onOpenDetails={openVlogDetails}
               onPlay={setPlayingVlog}
             />
           ))}
@@ -521,10 +593,7 @@ export default function ProfilePage() {
 
       {showEdit && (
         <>
-          <div
-            className="create-backdrop"
-            onClick={() => setShowEdit(false)}
-          />
+          <div className="create-backdrop" onClick={() => setShowEdit(false)} />
           <form
             className="profile-edit-modal"
             onSubmit={saveProfile}
@@ -599,38 +668,98 @@ export default function ProfilePage() {
 
             <div className="vd-preview">
               <VlogThumb vlog={selectedVlog} iconSize={56} />
+              {selectedVlog.videoUrl && (
+                <button
+                  type="button"
+                  className="vd-preview-play"
+                  aria-label={`Reda ${selectedVlog.title}`}
+                  onClick={() => {
+                    setSelectedVlog(null);
+                    setPlayingVlog(selectedVlog);
+                  }}
+                >
+                  <PlayIcon size={56} />
+                </button>
+              )}
             </div>
 
-            <dl className="vd-fields">
-              <div className="vd-field">
-                <dt>Video name:</dt>
-                <dd>{selectedVlog.title}</dd>
-              </div>
-              <div className="vd-field">
-                <dt>Description:</dt>
-                <dd>{selectedVlog.description || "—"}</dd>
-              </div>
-              <div className="vd-field">
-                <dt>Tags:</dt>
-                <dd>
-                  {selectedVlog.tags?.length
-                    ? selectedVlog.tags.join(", ")
-                    : "NONE"}
-                </dd>
-              </div>
-            </dl>
-
-            <button type="button" className="vd-delete" onClick={deleteVlog}>
-              Delete video
-            </button>
+            <form id="edit-vlog-form" className="vd-fields" onSubmit={saveVlog}>
+              <label className="vd-field">
+                <span>Video name:</span>
+                <input
+                  value={vlogDraft.title}
+                  onChange={(event) =>
+                    setVlogDraft((current) => ({
+                      ...current,
+                      title: event.target.value,
+                    }))
+                  }
+                  required
+                  maxLength="120"
+                  disabled={savingVlog}
+                />
+              </label>
+              <label className="vd-field">
+                <span>Description:</span>
+                <textarea
+                  ref={vlogDescriptionRef}
+                  value={vlogDraft.description}
+                  onChange={(event) =>
+                    setVlogDraft((current) => ({
+                      ...current,
+                      description: event.target.value,
+                    }))
+                  }
+                  required
+                  maxLength="2000"
+                  rows="2"
+                  disabled={savingVlog}
+                />
+              </label>
+              <label className="vd-field">
+                <span>Tags:</span>
+                <input
+                  value={vlogDraft.tags}
+                  onChange={(event) =>
+                    setVlogDraft((current) => ({
+                      ...current,
+                      tags: event.target.value,
+                    }))
+                  }
+                  disabled={savingVlog}
+                />
+              </label>
+              {vlogEditError && (
+                <p className="vd-edit-error">{vlogEditError}</p>
+              )}
+            </form>
+            <div className="vd-actions">
+              <button
+                type="submit"
+                form="edit-vlog-form"
+                className="vd-save"
+                disabled={!vlogHasChanges || savingVlog}
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                className="vd-delete"
+                onClick={deleteVlog}
+                disabled={savingVlog}
+              >
+                Delete video
+              </button>
+            </div>
           </div>
         </>
       )}
       {playingVlog && (
-        <VideoPlayerModal
+        <VlogModal
           vlog={playingVlog}
           onClose={() => setPlayingVlog(null)}
           onViewsChange={updateViews}
+          onLikesChange={updateLikes}
         />
       )}
     </main>

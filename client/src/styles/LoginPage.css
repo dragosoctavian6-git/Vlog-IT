@@ -14,7 +14,7 @@
 .login-frame {
   position: relative;
   width: 100%;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .login-stage {
@@ -24,7 +24,7 @@
   width: 1920px;
   height: 983px;
   transform-origin: top left;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* --- Imagini --- */

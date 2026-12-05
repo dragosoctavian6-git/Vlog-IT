@@ -92,6 +92,17 @@ export default function FeedPage() {
     );
   }
 
+  function updateLikes(id, likes, likesCount) {
+    setVlogs((current) =>
+      current.map((vlog) =>
+        vlog._id === id ? { ...vlog, likes, likesCount } : vlog,
+      ),
+    );
+    setOpenVlog((current) =>
+      current?._id === id ? { ...current, likes, likesCount } : current,
+    );
+  }
+
   const visibleVlogs = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return vlogs;
@@ -224,7 +235,11 @@ export default function FeedPage() {
           <div className="phone-decor" aria-hidden="true" />
           <div className="feed-panel feed-liked">
             <h2 id="liked-title">MOST LIKED</h2>
-            <Leaderboard onOpen={setOpenVlog} viewsById={viewsById} />
+            <Leaderboard
+              onOpen={setOpenVlog}
+              onLikesChange={updateLikes}
+              viewsById={viewsById}
+            />
           </div>
         </aside>
       </div>
@@ -233,13 +248,14 @@ export default function FeedPage() {
           vlog={openVlog}
           onClose={() => setOpenVlog(null)}
           onViewsChange={updateViews}
+          onLikesChange={updateLikes}
         />
       )}
     </main>
   );
 }
 
-function Leaderboard({ onOpen, viewsById }) {
+function Leaderboard({ onOpen, onLikesChange, viewsById }) {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -270,6 +286,14 @@ function Leaderboard({ onOpen, viewsById }) {
           vlog={vlog}
           variant="featured"
           onOpen={onOpen}
+          onLikesChange={(id, likes, likesCount) => {
+            setItems((current) =>
+              current.map((item) =>
+                item._id === id ? { ...item, likes, likesCount } : item,
+              ),
+            );
+            onLikesChange(id, likes, likesCount);
+          }}
         />
       ))}
     </div>

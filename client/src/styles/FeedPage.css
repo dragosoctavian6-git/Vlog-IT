@@ -330,8 +330,12 @@
   flex-shrink: 0;
 }
 .like-icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
   color: var(--like);
   filter: grayscale(0.7);
+  image-rendering: pixelated;
   transition:
     filter 0.15s,
     transform 0.15s;

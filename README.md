@@ -1,47 +1,48 @@
 # Vlog IT
 
-Aplicatie web pentru publicarea si votarea vlogurilor. Frontend-ul foloseste React + Vite, iar API-ul Express este scris in TypeScript.
+Vlog IT este o platformă web pentru comunitatea departamentului de IT, unde utilizatorii pot publica vloguri, descoperi conținut și interacționa prin voturi și comentarii.
 
-## Cerinte
+## Ce poate face aplicația
 
-- Node.js 20 sau mai nou
-- npm
+- permite crearea unui cont și autentificarea utilizatorilor;
+- afișează toate vlogurile într-un feed, împreună cu un clasament al celor mai apreciate;
+- permite căutarea vlogurilor și filtrarea acestora după tag-uri;
+- deschide un vlog într-un mod de vizualizare cu titlu, descriere, tag-uri, vizualizări și comentarii;
+- permite utilizatorilor autentificați să voteze, să comenteze și să urmărească vizualizările;
+- oferă utilizatorilor o pagină de profil pentru publicarea, editarea și ștergerea propriilor vloguri;
+- permite încărcarea unui fișier video și a unei imagini de copertă pentru fiecare vlog;
+- permite utilizatorilor să-și editeze numele și numărul de telefon;
+- permite recuperarea parolei prin verificarea adresei de email și a numărului de telefon asociat contului;
+- păstrează sesiunile utilizatorilor prin cookie-uri HTTP-only.
 
-## Pornire locala
+## Cum funcționează
 
-1. Instaleaza dependentele:
+### Experiența utilizatorului
 
-   ```bash
-   npm install
-   npm install --prefix server
-   ```
-2. Copiaza `server/.env.example` in `server/.env` si configureaza MongoDB si `JWT_SECRET`.
-3. Porneste frontend-ul si backend-ul in modul watch:
+Pagina principală prezintă identitatea aplicației și legătura către comunitate. Utilizatorii pot naviga către feed pentru a căuta vloguri, pot filtra conținutul după tag-uri și pot deschide orice vlog pentru redare.
 
-   ```bash
-   npm run dev
-   ```
+Vizualizarea unui vlog este accesibilă tuturor, iar voturile și comentariile necesită autentificare. Fiecare utilizator poate avea o singură vizualizare contabilizată per vlog. Voturile pot fi adăugate sau retrase, iar clasamentul este calculat în funcție de numărul de voturi.
 
-Frontend-ul va porni la `http://localhost:5173`, iar API-ul la `http://localhost:5000`. Modificarile in codul clientului si al serverului sunt reincarcate automat.
+### Cont și profil
 
-## Structura
+Înregistrarea și autentificarea sunt validate atât în interfață, cât și de API. După autentificare, utilizatorul poate accesa pagina de profil, unde își poate actualiza datele și poate administra vlogurile publicate.
 
-- `client/` — aplicatia React: pagini, componente, contextul de autentificare si apeluri API.
-- `server/` — API-ul Express scris integral in TypeScript.
+### Conținut și fișiere
 
-## API initial
+Un vlog conține un titlu, o descriere, unul sau mai multe tag-uri, o imagine de copertă opțională și un fișier video opțional. Fișierele sunt validate după tip și sunt stocate local în server, iar informațiile despre vlog și relațiile dintre utilizatori sunt păstrate în MongoDB.
 
-- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
-- `POST /api/auth/forgot-password/verify`, `POST /api/auth/forgot-password/reset`
-- `GET /api/vlogs`, `POST /api/vlogs`, `GET /api/vlogs/:id`
-- `PATCH /api/vlogs/:id`, `DELETE /api/vlogs/:id`, `POST /api/vlogs/:id/like`
-- `GET /api/vlogs/leaderboard`, `GET /api/tags`
+## Tehnologii
 
-Rutele de creare si modificare continut necesita autentificare. Autentificarea este un punct de pornire pentru proba; inainte de publicare, configureaza secrete puternice si revizuieste setarile de securitate.
+- React și React Router pentru interfața web;
+- Vite pentru dezvoltarea și construirea aplicației client;
+- Express și TypeScript pentru API;
+- MongoDB și Mongoose pentru stocarea datelor;
+- JWT și cookie-uri HTTP-only pentru autentificare;
+- Multer pentru încărcarea fișierelor video și de imagine.
 
-## De implementat in continuare
+## Structura proiectului
 
-- Upload video si imagini intr-un serviciu de stocare.
-- Autentificarea Google.
-- Interfata completa conform designului Figma si finisarea responsive.
-- Teste automate, validari suplimentare si configurare de productie.
+- `client/` — aplicația React: pagini, componente, profil, autentificare și comunicarea cu API-ul;
+- `server/` — API-ul Express: rutări, controlere, modele, autentificare și gestionarea fișierelor;
+- `README.md` — documentația utilizatorilor și dezvoltatorilor;
+- `server/.env` — configurarea locală necesară API-ului.

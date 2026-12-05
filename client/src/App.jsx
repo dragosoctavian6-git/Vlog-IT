@@ -1,6 +1,7 @@
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
 import Navbar from "./components/Navbar.jsx";
+import Footer from "./components/Footer.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
@@ -16,6 +17,12 @@ function ProtectedRoute({ children }) {
 
 export default function App() {
   const { pathname } = useLocation();
+  const overlayFooter =
+    pathname === "/" ||
+    pathname === "/profile" ||
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname === "/forgot-password";
 
   return (
     <>
@@ -45,11 +52,7 @@ export default function App() {
           }
         />
       </Routes>
-      {/* {pathname !== "/" && (
-        <footer className="footer">
-          <a href="mailto:contact@vlogit.ro">Contact</a>
-        </footer>
-      )} */}
+      <Footer overlay={overlayFooter} />
     </>
   );
 }

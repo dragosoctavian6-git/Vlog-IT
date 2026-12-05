@@ -1,27 +1,53 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, fileUrl } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
-export default function VlogCard({ vlog, variant = "default", onOpen }) {
+export default function VlogCard({
+  vlog,
+  variant = "default",
+  onOpen,
+  onLikesChange,
+}) {
   const { user } = useAuth();
   const [liked, setLiked] = useState(
-    Boolean(user && vlog.likes?.includes(user.id)),
+    Boolean(user && vlog.likes?.some((id) => String(id) === String(user.id))),
   );
-  const [likes, setLikes] = useState(vlog.likes?.length || 0);
+  const [likes, setLikes] = useState(
+    vlog.likesCount ?? vlog.likes?.length ?? 0,
+  );
   const [error, setError] = useState("");
+  const [likePending, setLikePending] = useState(false);
+
+  useEffect(() => {
+    setLiked(
+      Boolean(user && vlog.likes?.some((id) => String(id) === String(user.id))),
+    );
+    setLikes(vlog.likesCount ?? vlog.likes?.length ?? 0);
+  }, [user?.id, vlog.likes]);
 
   async function toggleLike() {
-    if (!user) {
-      setError("Autentifica-te pentru a vota.");
+    if (!user || likePending) {
+      if (!user) {
+        setError("Autentifica-te pentru a vota.");
+      }
       return;
     }
+    setLikePending(true);
     try {
       const result = await api(`/vlogs/${vlog._id}/like`, { method: "POST" });
+      const userId = String(user.id);
+      const nextLikes = (vlog.likes || []).filter(
+        (id) => String(id) !== userId,
+      );
+      if (result.liked) nextLikes.push(userId);
       setLiked(result.liked);
       setLikes(result.likes);
+      onLikesChange?.(vlog._id, nextLikes, result.likes);
       setError("");
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLikePending(false);
     }
   }
 
@@ -81,6 +107,7 @@ export default function VlogCard({ vlog, variant = "default", onOpen }) {
           type="button"
           className={liked ? "like-button liked" : "like-button"}
           onClick={toggleLike}
+          disabled={likePending}
           aria-pressed={liked}
           aria-label={liked ? "Elimina votul" : "Voteaza"}
         >
@@ -114,19 +141,11 @@ export default function VlogCard({ vlog, variant = "default", onOpen }) {
 
 function LikeIcon() {
   return (
-    <svg
+    <img
       className="like-icon"
-      viewBox="0 0 24 32"
-      width="18"
-      height="24"
+      src="/images/testoasa.png"
+      alt=""
       aria-hidden="true"
-    >
-      <path
-        d="M12 2C7 8 4 12.5 4 18a8 8 0 0016 0C20 12.5 17 8 12 2z"
-        fill="currentColor"
-        stroke="#7a4a00"
-        strokeWidth="1.5"
-      />
-    </svg>
+    />
   );
 }

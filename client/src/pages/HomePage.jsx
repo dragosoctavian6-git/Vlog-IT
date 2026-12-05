@@ -1,12 +1,11 @@
 import { useLayoutEffect, useRef } from "react";
-import { FaInstagram, FaFacebook, FaYoutube, FaTwitch } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext.jsx";
 import "../styles/HomePage.css";
 
 const LAYOUTS = {
   large: { w: 1920, h: 2160, nav: 97 },
-  medium: { w: 1180, h: 2000, nav: 97 },
-  small: { w: 440, h: 1434, nav: 75 },
+  medium: { w: 1180, h: 2150, nav: 97 },
+  small: { w: 440, h: 1580, nav: 75 },
 };
 
 const pickLayout = (width) =>
@@ -38,7 +37,6 @@ export default function HomePage() {
     <main className="home">
       <div className="home-frame" ref={frameRef}>
         <div className="home-stage" ref={stageRef} data-layout="large">
-          {/* colțurile apar doar pe medium și small */}
           <div className="home-corners" aria-hidden="true">
             <span className="tl" />
             <span className="tr" />
@@ -80,7 +78,7 @@ export default function HomePage() {
             )}
           </section>
 
-          <section className="home-bottom">
+          <section className="home-bottom" aria-hidden="true">
             <img
               className="home-bottom__phone"
               src="/images/selfie_stick.png"
@@ -89,28 +87,13 @@ export default function HomePage() {
             <img
               className="home-bottom__turtle"
               src="/images/turtle.png"
-              alt="Mascota"
+              alt=""
             />
             <img
               className="home-bottom__people"
               src="/images/people.png"
               alt=""
             />
-
-            <div className="home-social">
-              <a href="https://instagram.com" aria-label="Instagram">
-                <FaInstagram />
-              </a>
-              <a href="https://facebook.com" aria-label="Facebook">
-                <FaFacebook />
-              </a>
-              <a href="https://youtube.com" aria-label="YouTube">
-                <FaYoutube />
-              </a>
-              <a href="https://twitch.tv" aria-label="Twitch">
-                <FaTwitch />
-              </a>
-            </div>
           </section>
         </div>
       </div>
