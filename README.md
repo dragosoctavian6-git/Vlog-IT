@@ -35,8 +35,8 @@ Un vlog conține un titlu, o descriere, unul sau mai multe tag-uri, o imagine de
 
 - React și React Router pentru interfața web;
 - Vite pentru dezvoltarea și construirea aplicației client;
-- Express și TypeScript pentru API;
-- MongoDB și Mongoose pentru stocarea datelor;
+- Express și TypeScript pentru API si backend;
+- MongoDB pentru stocarea datelor;
 - JWT și cookie-uri HTTP-only pentru autentificare;
 - Multer pentru încărcarea fișierelor video și de imagine.
 
@@ -46,3 +46,15 @@ Un vlog conține un titlu, o descriere, unul sau mai multe tag-uri, o imagine de
 - `server/` — API-ul Express: rutări, controlere, modele, autentificare și gestionarea fișierelor;
 - `README.md` — documentația utilizatorilor și dezvoltatorilor;
 - `server/.env` — configurarea locală necesară API-ului.
+
+## Ce am invatat?
+
+Pot spune ca am invatat foarte multe lucruri noi. Desi stiam sa lucrez in web, nu am mai facut nimic pana acum folosindu-ma de React si nici de MongoDB ca si baza de date. Am descoperit ca sunt niste tool-uri foarte misto si moderne in realizarea aplicatiilor web si o sa le aplic si in proiectele mele de acum inainte.
+
+## La ce m-am blocat:
+
+Cel mai mult mi-a luat pana am reusit sa am un design cat mai asemanator cu cel pus in figma. Frontend-ul m-a facut cu capul de foarte multe ori. Stiam cum trebuie sa se lege codul scris pe componente, insa pana m-am obisnuit cu sintaxa React-ului a durat ceva.
+
+## Experienta de a face proba:
+
+Mie imi place sa dezvolt lucruri noi pentru diverse persoane, insa niciodata nu am primit niste specificatii atat de concise. De obicei, eu faceam design-ul, eu gandeam functiile aplicatiei, etc. Mi-a placut sa lucrez proba deoarece aveam toate aceste lucruri puse intr-un document si a mers totul mult mai lin. Simt si ca am invatat ceva nou, ce ma poate ajuta pe viitor
